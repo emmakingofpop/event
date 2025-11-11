@@ -1,4 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
+import { deleteAccountData } from "@/services/DeleteAccountService";
 import {
   createProfile,
   getProfileByUid,
@@ -37,7 +38,7 @@ export default function ProfileScreen() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [checkProfile, setCheckProfile] = useState("");
-
+  const color = "black";
   // Animation for loading spinner
   const rotateAnim = useRef(new Animated.Value(0)).current;
   const spin = rotateAnim.interpolate({
@@ -241,6 +242,78 @@ export default function ProfileScreen() {
         >
           <Text style={[styles.buttonText, styles.logoutButtonText]}>Déconnexion</Text>
         </TouchableOpacity>
+
+          {/* Delete Account Button */}
+
+<TouchableOpacity
+  style={[styles.button, styles.deleteButton]}
+  onPress={() => {
+    if (!user) {
+      Alert.alert("Erreur", "Aucun utilisateur connecté.");
+      return;
+    }
+
+    // 🛑 Première confirmation
+    Alert.alert(
+      "Confirmation",
+      "Voulez-vous vraiment supprimer votre compte ?",
+      [
+        { text: "Annuler", style: "cancel" },
+        {
+          text: "Oui, continuer",
+          style: "destructive",
+          onPress: () => {
+            // 🛑 Deuxième confirmation
+            Alert.alert(
+              "Dernière étape",
+              "Cette action est irréversible. Toutes vos données seront supprimées définitivement.",
+              [
+                { text: "Annuler", style: "cancel" },
+                {
+                  text: "Supprimer définitivement",
+                  style: "destructive",
+                  onPress: async () => {
+                    try {
+                      setIsLoading(true);
+
+                      const result = await deleteAccountData(user.uid);
+
+                      if (result.success) {
+                        await logout(); // logout from your context
+                        Alert.alert("Succès", "Votre compte a été supprimé avec succès.");
+                        router.replace("/LoginScreen"); // Redirect to login
+                      } else {
+                        Alert.alert("Erreur", result.message);
+                      }
+                    } catch (err) {
+                      console.error("Erreur suppression compte :", err);
+                      Alert.alert("Erreur", "Impossible de supprimer le compte.");
+                    } finally {
+                      setIsLoading(false);
+                    }
+                  },
+                },
+              ]
+            );
+          },
+        },
+      ]
+    );
+  }}
+>
+  {isLoading ? (
+    <Animated.View style={{ transform: [{ rotate: spin }] }}>
+      <Ionicons name="sync" size={24} color={color} />
+    </Animated.View>
+  ) : (
+    <Text style={[styles.buttonText, styles.deleteButtonText]}>
+    Supprimer mon compte
+  </Text>
+  )}
+  
+</TouchableOpacity>
+
+
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -297,6 +370,17 @@ const createStyles = (colors: any) =>
     inputContainer: {
       marginBottom: 20,
     },
+    deleteButton: {
+  backgroundColor: "transparent",
+  borderColor: "#dc2626",
+  borderWidth: 1,
+  marginTop: 16,
+},
+deleteButtonText: {
+  color: "#dc2626",
+  fontWeight: "bold",
+},
+
     label: {
       color: colors.text,
       fontSize: 16,

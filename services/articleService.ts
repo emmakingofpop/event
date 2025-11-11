@@ -172,6 +172,8 @@ export const updateArticle = async (id: string, updatedData: any): Promise<boole
 /**
  * Supprimer un article + ses images
  */
+
+
 export const deleteArticle = async (id: string, images: string[]): Promise<boolean> => {
   try {
     const docRef = doc(db, "articles", id);

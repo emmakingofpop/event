@@ -1,4 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
+import { deleteAccountData } from "@/services/DeleteAccountService";
 import { createProfile, getProfileByUid, updateProfileByUid } from "@/services/profileService";
 import { Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
@@ -24,8 +25,8 @@ import {
 
 export default function Profile() {
   const { colors } = useTheme();
-  const { user } = useAuth();
-
+  const { user,logout } = useAuth();
+  const color = "black";
   const [fullName, setFullName] = useState("");
   const [description, setDescription] = useState("");
   const [age, setAge] = useState("");
@@ -225,6 +226,80 @@ export default function Profile() {
             <Text style={styles.buttonText}>Soumettre le Profil</Text>
           </View>
         </TouchableOpacity>
+
+            
+                      {/* Delete Account Button */}
+            
+            <TouchableOpacity
+              style={[styles.button, styles.deleteButtons]}
+              onPress={() => {
+                if (!user) {
+                  Alert.alert("Erreur", "Aucun utilisateur connecté.");
+                  return;
+                }
+            
+                // 🛑 Première confirmation
+                Alert.alert(
+                  "Confirmation",
+                  "Voulez-vous vraiment supprimer votre compte ?",
+                  [
+                    { text: "Annuler", style: "cancel" },
+                    {
+                      text: "Oui, continuer",
+                      style: "destructive",
+                      onPress: () => {
+                        // 🛑 Deuxième confirmation
+                        Alert.alert(
+                          "Dernière étape",
+                          "Cette action est irréversible. Toutes vos données seront supprimées définitivement.",
+                          [
+                            { text: "Annuler", style: "cancel" },
+                            {
+                              text: "Supprimer définitivement",
+                              style: "destructive",
+                              onPress: async () => {
+                                try {
+                                  setIsLoading(true);
+            
+                                  const result = await deleteAccountData(user.uid);
+            
+                                  if (result.success) {
+                                    await logout(); // logout from your context
+                                    Alert.alert("Succès", "Votre compte a été supprimé avec succès.");
+                                    router.replace("/LoginScreen"); // Redirect to login
+                                  } else {
+                                    Alert.alert("Erreur", result.message);
+                                  }
+                                } catch (err) {
+                                  console.error("Erreur suppression compte :", err);
+                                  Alert.alert("Erreur", "Impossible de supprimer le compte.");
+                                } finally {
+                                  setIsLoading(false);
+                                }
+                              },
+                            },
+                          ]
+                        );
+                      },
+                    },
+                  ]
+                );
+              }}
+            >
+              {isLoading ? (
+                <Animated.View style={{ transform: [{ rotate: spin }] }}>
+                  <Ionicons name="sync" size={24} color={color} />
+                </Animated.View>
+              ) : (
+                <Text style={[styles.buttonText, styles.deleteButtonText]}>
+                Supprimer mon compte
+              </Text>
+              )}
+              
+            </TouchableOpacity>
+            
+
+
         </ScrollView>
       </View>
     </KeyboardAvoidingView>
@@ -269,6 +344,16 @@ const styles = StyleSheet.create({
     card: {
     marginTop:20
   },
+  deleteButtons: {
+    backgroundColor: "transparent",
+    borderColor: "#dc2626",
+    borderWidth: 1,
+    marginTop: 16,
+  },
+deleteButtonText: {
+  color: "#dc2626",
+  fontWeight: "bold",
+},
   button: { padding: 16, borderRadius: 16, marginTop: 16, alignItems: "center" },
   buttonText: { color: "#fff", fontWeight: "700", fontSize: 16 },
 });

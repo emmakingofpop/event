@@ -20,7 +20,7 @@
     },
     "android": {
       "package": "com.fikiriatown.levrai",
-      "versionCode": 7,
+      "versionCode": 8,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",

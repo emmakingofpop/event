@@ -82,7 +82,7 @@ export default function HomeScreen() {
       const res = await getArticlesLimit();
       if (res) {
         setData(res);
-        setFilteredData(res);
+        setFilteredData(res.filter((item:any) => item.category !== 'Rencontre'));
       }
     } catch (error) {
       console.error(error);
@@ -187,7 +187,7 @@ export default function HomeScreen() {
           <>
             {filteredData.length > 0 ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  {filteredData.map((item, index) => (
+                  {filteredData.map((item, index) =>  (
                     <TouchableOpacity
                       key={index}
                       activeOpacity={0.8}

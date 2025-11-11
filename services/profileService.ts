@@ -166,6 +166,7 @@ export const updateProfileByUid = async (uid: string, updatedData: any): Promise
 /**
  * Supprimer un profil + ses images
  */
+
 export const deleteProfile = async (id: string, images: string[]): Promise<boolean> => {
   try {
     const docRef = doc(db, "profiles", id);
